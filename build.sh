@@ -29,7 +29,8 @@ def rank(f):
     if f.get("type") not in ("Model", "Diffusion Model") or f.get("metadata", {}).get("format") != "SafeTensor" or f.get("sizeKB", 0) < 15e6: return None
     if re.search(r"nvfp4|int4|gguf|mxfp|w[0-7]a\d", name): return None   # w4a8, w6a8 …: weights below 8 bits
     return 0 if fp == "int8" or "int8" in name else 1 if fp == "fp8" or "fp8" in name else None
-def usable(v): return sorted((f for f in v.get("files", []) if rank(f) is not None), key=lambda f: (rank(f), f.get("sizeKB", 0)))   # same kind: the smaller file fits the GPU
+def turbo(f): return 0 if re.search(r"turbo|\d+-?steps?", f["name"].lower()) else 1   # a version can hold a raw file and its Turbo file of the same size; creators recommend few-step settings for the Turbo one
+def usable(v): return sorted((f for f in v.get("files", []) if rank(f) is not None), key=lambda f: (rank(f), turbo(f), f.get("sizeKB", 0)))   # same kind: Turbo first, then the smaller file fits the GPU
 m = re.search(r"modelVersionId=(\d+)", link) or re.fullmatch(r"(\d+)", link)
 if m: version = get(f"model-versions/{m.group(1)}")
 else:
