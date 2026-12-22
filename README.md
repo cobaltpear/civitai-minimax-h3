@@ -7,9 +7,9 @@ A ready-to-build [RunPod Serverless](https://runpod.io?ref=qpguwapm) worker for 
 ## What it takes
 
 - A **Checkpoint** whose base model on Civitai is **MiniMax H3**. Other models, LoRAs and others are refused at build time with a clear message — they need a different workflow.
-- One file of the whole model that plain ComfyUI loads on a 48 GB GPU: **INT8** first, else **FP8** (GGUF, NVFP4, INT4 and BF16 files are skipped). It is checked to be an H3 model inside before the download, checked by SHA-256 against Civitai, and saved as `diffusion_models/model.safetensors`; `model.json` next to it records which model and version it is.
+- One file of the whole model that fits a 48 GB GPU: an **INT8** `.safetensors` first, else **FP8**, else the best **GGUF** from Q4 to Q8 (NVFP4, INT4 and BF16 files are skipped). It is checked to be an H3 model inside before the download, checked by SHA-256 against Civitai, and saved as `diffusion_models/model.safetensors` (or `model.gguf`); `model.json` next to it records which model and version it is.
 
-H3's text encoder and VAEs from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) are downloaded too, pinned by SHA-256, and ComfyUI is upgraded to 0.43.1 (MiniMax H3 is built into ComfyUI from there on). LoRAs: see [LoRAs](#loras).
+H3's text encoder and VAEs from [Comfy-Org/MiniMax-H3](https://huggingface.co/Comfy-Org/MiniMax-H3) are downloaded too, pinned by SHA-256, and ComfyUI is upgraded to 0.43.1 (MiniMax H3 is built into ComfyUI from there on). A GGUF model loads with [leejet's ComfyUI-GGUF](https://github.com/leejet/ComfyUI-GGUF) (a fork of [city96's](https://github.com/city96/ComfyUI-GGUF)), which is installed only then; requests stay the same. LoRAs: see [LoRAs](#loras).
 
 ## Setup (about 10 minutes + build time)
 
